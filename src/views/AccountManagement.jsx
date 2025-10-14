@@ -171,6 +171,10 @@ function NewAccountModal({ onClose, onSaved, flash }) {
   const [busy, setBusy] = useState(false);
   const [toast, setToast] = useState(null);
 
+  // NEW: show/hide toggles
+  const [showPwd, setShowPwd] = useState(false);
+  const [showConfirmPwd, setShowConfirmPwd] = useState(false);
+
   const flashLocal = (msg, type = "info", ms = 3500) => {
     setToast({ msg, type });
     setTimeout(() => setToast(null), ms);
@@ -259,9 +263,75 @@ function NewAccountModal({ onClose, onSaved, flash }) {
             <Field label="Username" value={username} setValue={setUsername} required preventAutofill />
           </div>
 
+          {/* Password with show/hide toggle */}
           <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-            <Field label="Password" type="password" value={password} setValue={setPassword} required preventAutofill />
-            <Field label="Confirm Password" type="password" value={confirmPassword} setValue={setConfirmPassword} required preventAutofill />
+            <div>
+              <label className="block mb-1 text-sm">Password</label>
+              <div className="relative">
+                <input
+                  className="w-full px-3 py-2 pr-10 border rounded-lg"
+                  type={showPwd ? "text" : "password"}
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  required
+                  autoComplete="new-password"
+                />
+                <button
+                  type="button"
+                  onClick={() => setShowPwd((s) => !s)}
+                  aria-label={showPwd ? "Hide password" : "Show password"}
+                  className="absolute p-1 -translate-y-1/2 rounded right-2 top-1/2 hover:bg-gray-100"
+                >
+                  {showPwd ? (
+                    /* Eye-off icon */
+                    <svg xmlns="http://www.w3.org/2000/svg" className="w-5 h-5 opacity-70" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                      <path strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" d="M3 3l18 18M10.584 10.587A3 3 0 0112 9c1.657 0 3 1.343 3 3 0 .417-.085.813-.239 1.173M9.88 9.88C9.336 10.424 9 11.172 9 12a3 3 0 004.829 2.121M6.343 6.343C4.78 7.59 3.6 9.23 3 12c1.5 6 9 6 9 6 2.003 0 3.73-.49 5.157-1.343M17.657 17.657C19.22 16.41 20.4 14.77 21 12c-1.5-6-9-6-9-6-.86 0-1.671.083-2.438.24" />
+                    </svg>
+                  ) : (
+                    /* Eye icon */
+                    <svg xmlns="http://www.w3.org/2000/svg" className="w-5 h-5 opacity-70" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                      <path strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z" />
+                      <circle cx="12" cy="12" r="3" strokeWidth="1.5" />
+                    </svg>
+                  )}
+                </button>
+              </div>
+              <div className="mt-1 text-xs text-gray-500">At least 8 characters.</div>
+            </div>
+
+            {/* Confirm Password with show/hide toggle */}
+            <div>
+              <label className="block mb-1 text-sm">Confirm Password</label>
+              <div className="relative">
+                <input
+                  className="w-full px-3 py-2 pr-10 border rounded-lg"
+                  type={showConfirmPwd ? "text" : "password"}
+                  value={confirmPassword}
+                  onChange={(e) => setConfirmPassword(e.target.value)}
+                  required
+                  autoComplete="new-password"
+                />
+                <button
+                  type="button"
+                  onClick={() => setShowConfirmPwd((s) => !s)}
+                  aria-label={showConfirmPwd ? "Hide confirm password" : "Show confirm password"}
+                  className="absolute p-1 -translate-y-1/2 rounded right-2 top-1/2 hover:bg-gray-100"
+                >
+                  {showConfirmPwd ? (
+                    /* Eye-off icon */
+                    <svg xmlns="http://www.w3.org/2000/svg" className="w-5 h-5 opacity-70" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                      <path strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" d="M3 3l18 18M10.584 10.587A3 3 0 0112 9c1.657 0 3 1.343 3 3 0 .417-.085.813-.239 1.173M9.88 9.88C9.336 10.424 9 11.172 9 12a3 3 0 004.829 2.121M6.343 6.343C4.78 7.59 3.6 9.23 3 12c1.5 6 9 6 9 6 2.003 0 3.73-.49 5.157-1.343M17.657 17.657C19.22 16.41 20.4 14.77 21 12c-1.5-6-9-6-9-6-.86 0-1.671.083-2.438.24" />
+                    </svg>
+                  ) : (
+                    /* Eye icon */
+                    <svg xmlns="http://www.w3.org/2000/svg" className="w-5 h-5 opacity-70" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                      <path strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z" />
+                      <circle cx="12" cy="12" r="3" strokeWidth="1.5" />
+                    </svg>
+                  )}
+                </button>
+              </div>
+            </div>
           </div>
 
           <div>
