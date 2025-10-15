@@ -27,22 +27,20 @@ export default function AdminApp() {
   const [loginPassword, setLoginPassword] = useState("");
   const [showLoginPwd, setShowLoginPwd] = useState(false);
 
-  // migrate any old localStorage session
+  // Hard rule: DO NOT auto-login on reload. Nuke any stored session on mount.
   useEffect(() => {
-    const old = localStorage.getItem(LOCAL_KEY);
-    if (old && !sessionStorage.getItem(LOCAL_KEY)) {
-      sessionStorage.setItem(LOCAL_KEY, old);
-      localStorage.removeItem(LOCAL_KEY);
-    }
+    try {
+      sessionStorage.removeItem(LOCAL_KEY);
+      localStorage.removeItem(LOCAL_KEY); // kill any lingering old copy too
+    } catch {}
   }, []);
 
-  // load session
-  useEffect(() => {
-    const raw = sessionStorage.getItem(LOCAL_KEY);
-    if (raw) {
-      try { setSession(JSON.parse(raw)); } catch {}
-    }
-  }, []);
+  // If you ever want to allow auto-login again, re-enable a loader like:
+  // useEffect(() => {
+  //   const raw = sessionStorage.getItem(LOCAL_KEY);
+  //   if (!raw) return;
+  //   try { setSession(JSON.parse(raw)); } catch {}
+  // }, []);
 
   const flash = (msg, type = "info", ms = 3500) => {
     setToast({ msg, type });
@@ -64,6 +62,11 @@ export default function AdminApp() {
       sessionStorage.setItem(LOCAL_KEY, JSON.stringify(admin));
       setSession(admin);
       flash("Logged in successfully.", "success");
+
+      // Clear the fields so they don't linger after login/logout cycles
+      setLoginUsername("");
+      setLoginPassword("");
+      setShowLoginPwd(false);
     } catch (err) {
       console.error(err);
       flash(err.message || "Login failed.", "error");
@@ -73,8 +76,15 @@ export default function AdminApp() {
   };
 
   const handleLogout = () => {
-    sessionStorage.removeItem(LOCAL_KEY);
+    try {
+      sessionStorage.removeItem(LOCAL_KEY);
+      localStorage.removeItem(LOCAL_KEY); // extra safety
+    } catch {}
     setSession(null);
+    // Also clear login inputs/toggle so nothing shows after logout
+    setLoginUsername("");
+    setLoginPassword("");
+    setShowLoginPwd(false);
     flash("Logged out.", "success");
   };
 
