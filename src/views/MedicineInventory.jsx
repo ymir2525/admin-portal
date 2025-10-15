@@ -223,172 +223,201 @@ export default function MedicineInventory({ flash }) {
   };
 
   return (
-    <section className="max-w-4xl">
-      <h3 className="mb-4 text-xl font-semibold">Medicine Inventory Management</h3>
+  <section className="max-w-4xl">
+    <h3 className="mb-4 text-xl font-semibold text-[#e9772e]">
+      Medicine Inventory Management
+    </h3>
 
-      <form onSubmit={handleAddInventory} className="p-6 mb-8 bg-white shadow rounded-2xl">
-        <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-          {/* Classification */}
-          <div>
-            <label className="block mb-1 text-sm">Classification of Medicine *</label>
-            <select
-              className="w-full px-3 py-2 border rounded-lg"
-              value={classification}
-              onChange={(e) => onClassificationChange(e.target.value)}
-              required
-              disabled={loadingCatalog}
-            >
-              <option value="">
-                {loadingCatalog ? "Loading..." : "Select Classification"}
+    {/* Card */}
+    <form
+      onSubmit={handleAddInventory}
+      className="p-6 mb-8 bg-white rounded-2xl shadow ring-1 ring-[#f3b184]/60"
+    >
+      {/* STACKED (1 column) */}
+      <div className="grid grid-cols-1 gap-4">
+        {/* Classification */}
+        <div>
+          <label className="block mb-1 text-sm text-gray-700">
+            Classification of Medicine *
+          </label>
+          <select
+            className="w-full px-3 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-[#f0a06b] border-[#f3b184]"
+            value={classification}
+            onChange={(e) => onClassificationChange(e.target.value)}
+            required
+            disabled={loadingCatalog}
+          >
+            <option value="">
+              {loadingCatalog ? "Loading..." : "Select Classification"}
+            </option>
+            {BASE_CLASSIFICATIONS.map((c) => (
+              <option key={c} value={c}>
+                {c}
               </option>
-              {BASE_CLASSIFICATIONS.map((c) => (
-                <option key={c} value={c}>
-                  {c}
-                </option>
-              ))}
-            </select>
+            ))}
+          </select>
 
-            {classification === "Others" && (
-              <input
-                className="w-full px-3 py-2 mt-2 border rounded-lg"
-                placeholder="Type classification (e.g., Antitubercular)"
-                value={customClassification}
-                onChange={(e) => setCustomClassification(e.target.value)}
-                required
-              />
-            )}
-          </div>
-
-          {/* Medicine Name */}
-          <div>
-            <label className="block mb-1 text-sm">Search or Select Medicine *</label>
-            <select
-              className="w-full px-3 py-2 border rounded-lg"
-              value={medicineName}
-              onChange={(e) => setMedicineName(e.target.value)}
-              disabled={
-                loadingCatalog ||
-                (!classification
-                  ? true
-                  : classification === "Others" && !customClassification.trim())
-              }
-              required
-            >
-              <option value="">
-                {!classification ? "Select classification first" : "Select Medicine"}
-              </option>
-
-              {medicinesForSelectedClass.map((med) => (
-                <option key={med} value={med}>
-                  {med}
-                </option>
-              ))}
-
-              {effectiveClassification && <option value="Others">Others</option>}
-            </select>
-
-            {medicineName === "Others" && (
-              <input
-                className="w-full px-3 py-2 mt-2 border rounded-lg"
-                placeholder="Type medicine name"
-                value={customMedicine}
-                onChange={(e) => setCustomMedicine(e.target.value)}
-                required
-              />
-            )}
-          </div>
-
-          {/* Quantity with live validation */}
-          <div>
-            <label className="block mb-1 text-sm">Quantity *</label>
+          {classification === "Others" && (
             <input
-              type="number"
-              inputMode="numeric"
-              min={1}
-              step={1}
-              className={`w-full px-3 py-2 border rounded-lg ${
-                qtyError ? "border-red-500 focus:ring-red-500 focus:border-red-500" : ""
-              }`}
-              value={quantity}
-              onChange={(e) => setQuantity(e.target.value)}
+              className="w-full px-3 py-2 mt-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-[#f0a06b] border-[#f3b184]"
+              placeholder="Type classification (e.g., Antitubercular)"
+              value={customClassification}
+              onChange={(e) => setCustomClassification(e.target.value)}
               required
-              aria-invalid={qtyError ? "true" : "false"}
-              aria-describedby={qtyError ? "qty-error" : undefined}
             />
-            {qtyError && (
-              <p id="qty-error" className="mt-1 text-xs text-red-600" role="alert" aria-live="polite">
-                {qtyError}
-              </p>
-            )}
-          </div>
-
-          {/* Expiration Date with live validation (>= today) */}
-          <div>
-            <label className="block mb-1 text-sm">Expiration Date *</label>
-            <input
-              type="date"
-              min={todayStr}
-              className={`w-full px-3 py-2 border rounded-lg ${
-                expError ? "border-red-500 focus:ring-red-500 focus:border-red-500" : ""
-              }`}
-              value={expirationDate}
-              onChange={(e) => setExpirationDate(e.target.value)}
-              required
-              aria-invalid={expError ? "true" : "false"}
-              aria-describedby={expError ? "exp-error" : undefined}
-            />
-            {expError && (
-              <p id="exp-error" className="mt-1 text-xs text-red-600" role="alert" aria-live="polite">
-                {expError}
-              </p>
-            )}
-          </div>
+          )}
         </div>
 
-        <button
-          disabled={busy || hasErrors}
-          className="px-4 py-2 mt-4 text-white bg-black rounded-lg hover:opacity-90 disabled:opacity-50"
-        >
-          {busy ? "Adding..." : "Add to Inventory"}
-        </button>
-      </form>
+        {/* Medicine Name */}
+        <div>
+          <label className="block mb-1 text-sm text-gray-700">
+            Search or Select Medicine *
+          </label>
+          <select
+            className="w-full px-3 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-[#f0a06b] border-[#f3b184]"
+            value={medicineName}
+            onChange={(e) => setMedicineName(e.target.value)}
+            disabled={
+              loadingCatalog ||
+              (!classification
+                ? true
+                : classification === "Others" && !customClassification.trim())
+            }
+            required
+          >
+            <option value="">
+              {!classification ? "Select classification first" : "Select Medicine"}
+            </option>
 
-      {/* Inventory table */}
-      <div className="p-6 bg-white shadow rounded-2xl">
-        <h4 className="mb-4 font-semibold">Current Inventory</h4>
-        <table className="w-full text-sm border">
-          <thead className="bg-gray-100">
-            <tr>
-              <th className="px-3 py-2 text-left border">Classification</th>
-              <th className="px-3 py-2 text-left border">Medicine Name</th>
-              <th className="px-3 py-2 text-left border">Quantity</th>
-              <th className="px-3 py-2 text-left border">Expiration Date</th>
-            </tr>
-          </thead>
-          <tbody>
-            {inventory.length ? (
-              inventory.map((item) => (
-                <tr key={item.id}>
-                  <td className="px-3 py-2 border">{item.classification}</td>
-                  <td className="px-3 py-2 border">{item.medicine_name}</td>
-                  <td className="px-3 py-2 border">{item.quantity}</td>
-                  <td className="px-3 py-2 border">
-                    {item.expiration_date
-                      ? new Date(item.expiration_date).toLocaleDateString()
-                      : ""}
-                  </td>
-                </tr>
-              ))
-            ) : (
-              <tr>
-                <td colSpan="4" className="py-3 text-center text-gray-500">
-                  No medicines found.
+            {medicinesForSelectedClass.map((med) => (
+              <option key={med} value={med}>
+                {med}
+              </option>
+            ))}
+
+            {effectiveClassification && <option value="Others">Others</option>}
+          </select>
+
+          {medicineName === "Others" && (
+            <input
+              className="w-full px-3 py-2 mt-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-[#f0a06b] border-[#f3b184]"
+              placeholder="Type medicine name"
+              value={customMedicine}
+              onChange={(e) => setCustomMedicine(e.target.value)}
+              required
+            />
+          )}
+        </div>
+
+        {/* Quantity */}
+        <div>
+          <label className="block mb-1 text-sm text-gray-700">Quantity *</label>
+          <input
+            type="number"
+            inputMode="numeric"
+            min={1}
+            step={1}
+            className={`w-full px-3 py-2 border rounded-lg focus:outline-none focus:ring-2 border-[#f3b184] focus:ring-[#f0a06b] ${
+              qtyError ? "!border-red-500 !focus:ring-red-500" : ""
+            }`}
+            value={quantity}
+            onChange={(e) => setQuantity(e.target.value)}
+            required
+            aria-invalid={qtyError ? "true" : "false"}
+            aria-describedby={qtyError ? "qty-error" : undefined}
+          />
+          {qtyError && (
+            <p
+              id="qty-error"
+              className="mt-1 text-xs text-red-600"
+              role="alert"
+              aria-live="polite"
+            >
+              {qtyError}
+            </p>
+          )}
+        </div>
+
+        {/* Expiration Date */}
+        <div>
+          <label className="block mb-1 text-sm text-gray-700">
+            Expiration Date *
+          </label>
+          <input
+            type="date"
+            min={todayStr}
+            className={`w-full px-3 py-2 border rounded-lg focus:outline-none focus:ring-2 border-[#f3b184] focus:ring-[#f0a06b] ${
+              expError ? "!border-red-500 !focus:ring-red-500" : ""
+            }`}
+            value={expirationDate}
+            onChange={(e) => setExpirationDate(e.target.value)}
+            required
+            aria-invalid={expError ? "true" : "false"}
+            aria-describedby={expError ? "exp-error" : undefined}
+          />
+          {expError && (
+            <p
+              id="exp-error"
+              className="mt-1 text-xs text-red-600"
+              role="alert"
+              aria-live="polite"
+            >
+              {expError}
+            </p>
+          )}
+        </div>
+      </div>
+
+      {/* Orange primary button */}
+      <button
+        disabled={busy || hasErrors}
+        className="px-4 py-2 mt-5 text-white rounded-lg bg-[#e9772e] hover:opacity-90 disabled:opacity-50"
+      >
+        {busy ? "Adding..." : "Add to Inventory"}
+      </button>
+    </form>
+
+    {/* Inventory table */}
+    <div className="p-6 bg-white rounded-2xl shadow ring-1 ring-[#f3b184]/60">
+      <h4 className="mb-4 font-semibold text-gray-800">Current Inventory</h4>
+      <table className="w-full text-sm border border-[#f3b184]">
+        <thead className="bg-[#fde6d3] text-gray-800">
+          <tr>
+            <th className="px-3 py-2 text-left border border-[#f3b184]">Classification</th>
+            <th className="px-3 py-2 text-left border border-[#f3b184]">Medicine Name</th>
+            <th className="px-3 py-2 text-left border border-[#f3b184]">Quantity</th>
+            <th className="px-3 py-2 text-left border border-[#f3b184]">Expiration Date</th>
+          </tr>
+        </thead>
+        <tbody>
+          {inventory.length ? (
+            inventory.map((item) => (
+              <tr key={item.id} className="odd:bg-white even:bg-[#fff7f1]">
+                <td className="px-3 py-2 border border-[#f3b184]">
+                  {item.classification}
+                </td>
+                <td className="px-3 py-2 border border-[#f3b184]">
+                  {item.medicine_name}
+                </td>
+                <td className="px-3 py-2 border border-[#f3b184]">{item.quantity}</td>
+                <td className="px-3 py-2 border border-[#f3b184]">
+                  {item.expiration_date
+                    ? new Date(item.expiration_date).toLocaleDateString()
+                    : ""}
                 </td>
               </tr>
-            )}
-          </tbody>
-        </table>
-      </div>
-    </section>
-  );
+            ))
+          ) : (
+            <tr>
+              <td colSpan="4" className="py-3 text-center text-gray-500">
+                No medicines found.
+              </td>
+            </tr>
+          )}
+        </tbody>
+      </table>
+    </div>
+  </section>
+);
+
 }
